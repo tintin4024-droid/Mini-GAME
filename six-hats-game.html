@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ถ้ำหมวกหกใบ — เกมฝึกคิดวิเคราะห์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-deep:#122420;
+  --bg-panel:#1c342d;
+  --bg-panel-2:#234238;
+  --parchment:#F2E8CE;
+  --parchment-dim:#E4D6AE;
+  --ink:#1c2a22;
+  --lantern:#E8A33D;
+  --lantern-soft:#f2c375;
+  --teal-glow:#5FD6C0;
+  --danger:#d8674f;
+  --hat-white:#F5F2E7; --hat-white-ink:#1c2a22;
+  --hat-red:#C64B3C; --hat-red-ink:#fff;
+  --hat-black:#242019; --hat-black-ink:#F2E8CE;
+  --hat-yellow:#E3B23C; --hat-yellow-ink:#1c2a22;
+  --hat-green:#4C8C5C; --hat-green-ink:#fff;
+  --hat-blue:#3E6C9E; --hat-blue-ink:#fff;
+  --radius:18px;
+  --shadow: 0 12px 32px rgba(0,0,0,0.35);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:'Sarabun',sans-serif;
+  background:
+    radial-gradient(ellipse at 20% -10%, rgba(95,214,192,0.10), transparent 45%),
+    radial-gradient(ellipse at 85% 110%, rgba(232,163,61,0.10), transparent 45%),
+    var(--bg-deep);
+  color:var(--parchment);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+.app{
+  max-width:920px;
+  margin:0 auto;
+  padding:28px 18px 60px;
+  position:relative;
+  min-height:100vh;
+}
+h1,h2,h3{font-family:'Mitr',sans-serif; margin:0;}
+.eyebrow{
+  font-family:'Mitr',sans-serif;
+  font-size:12.5px;
+  letter-spacing:0.12em;
+  color:var(--teal-glow);
+  text-transform:uppercase;
+  margin-bottom:6px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.eyebrow::before{content:'';width:18px;height:1px;background:var(--teal-glow);opacity:0.6;}
+
+/* ---------- Fireflies ambient layer ---------- */
+.fireflies{position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden;}
+.firefly{
+  position:absolute; width:5px; height:5px; border-radius:50%;
+  background:var(--lantern-soft);
+  box-shadow:0 0 8px 3px rgba(232,163,61,0.55);
+  animation:drift 9s ease-in-out infinite;
+  opacity:0.7;
+}
+@keyframes drift{
+  0%{ transform:translate(0,0);}
+  50%{ transform:translate(18px,-26px);}
+  100%{ transform:translate(0,0);}
+}
+.screen{position:relative; z-index:1; animation:fadein 0.5s ease;}
+@keyframes fadein{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+
+/* ---------- Top bar ---------- */
+.topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:22px;
+}
+.brand{display:flex; align-items:center; gap:10px;}
+.brand-mark{
+  width:34px;height:34px;border-radius:50%;
+  background:conic-gradient(var(--hat-white),var(--hat-red),var(--hat-black),var(--hat-yellow),var(--hat-green),var(--hat-blue));
+  box-shadow:0 0 0 3px rgba(242,232,206,0.15), 0 0 14px rgba(232,163,61,0.35);
+}
+.brand-title{font-family:'Mitr',sans-serif; font-weight:600; font-size:15px; letter-spacing:0.02em;}
+.brand-sub{font-size:11.5px; color:var(--parchment-dim); opacity:0.75;}
+.topbtn{
+  background:transparent; border:1px solid rgba(242,232,206,0.25);
+  color:var(--parchment-dim); font-family:'Sarabun',sans-serif; font-size:13px;
+  padding:7px 14px; border-radius:999px; cursor:pointer; transition:all .15s;
+}
+.topbtn:hover{border-color:var(--lantern); color:var(--lantern-soft); background:rgba(232,163,61,0.08);}
+
+/* ---------- Panels / Cards ---------- */
+.panel{
+  background:linear-gradient(180deg, var(--bg-panel-2), var(--bg-panel));
+  border:1px solid rgba(242,232,206,0.08);
+  border-radius:24px;
+  padding:32px 28px;
+  box-shadow:var(--shadow);
+  position:relative;
+  overflow:hidden;
+}
+.panel::before{
+  content:''; position:absolute; top:-40%; right:-20%; width:60%; height:80%;
+  background:radial-gradient(circle, rgba(95,214,192,0.10), transparent 70%);
+  pointer-events:none;
+}
+
+/* ---------- Hero / select screen ---------- */
+.hero-title{font-size:clamp(28px,5vw,42px); font-weight:700; line-height:1.15; margin-bottom:10px;}
+.hero-title .accent{color:var(--lantern);}
+.hero-desc{color:var(--parchment-dim); font-size:15px; line-height:1.7; max-width:560px; margin-bottom:28px;}
+
+.char-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:26px;}
+.char-card{
+  background:rgba(18,36,32,0.5);
+  border:2px solid rgba(242,232,206,0.12);
+  border-radius:16px;
+  padding:16px 10px 12px;
+  text-align:center;
+  cursor:pointer;
+  transition:all .18s;
+}
+.char-card:hover{border-color:rgba(232,163,61,0.5); transform:translateY(-3px);}
+.char-card.selected{border-color:var(--lantern); background:rgba(232,163,61,0.10); box-shadow:0 0 0 1px var(--lantern), 0 8px 20px rgba(232,163,61,0.15);}
+.char-card svg{width:64px; height:64px;}
+.char-card .cname{font-family:'Mitr',sans-serif; font-size:13px; margin-top:6px; color:var(--parchment);}
+
+.field-row{display:grid; grid-template-columns:2fr 1fr 1fr; gap:12px; margin-bottom:22px;}
+@media (max-width:520px){.field-row{grid-template-columns:1fr;}}
+.field label{display:block; font-size:12px; color:var(--parchment-dim); margin-bottom:6px; letter-spacing:0.02em;}
+.field input{
+  width:100%; padding:11px 13px; border-radius:11px;
+  border:1px solid rgba(242,232,206,0.18);
+  background:rgba(18,36,32,0.6); color:var(--parchment);
+  font-family:'Sarabun',sans-serif; font-size:14.5px; outline:none; transition:border-color .15s;
+}
+.field input:focus{border-color:var(--lantern);}
+.field input::placeholder{color:rgba(242,232,206,0.35);}
+
+.btn-primary{
+  background:linear-gradient(180deg, var(--lantern-soft), var(--lantern));
+  color:#1c2a22; border:none; font-family:'Mitr',sans-serif; font-weight:600;
+  font-size:15px; padding:14px 30px; border-radius:14px; cursor:pointer;
+  box-shadow:0 8px 22px rgba(232,163,61,0.30);
+  transition:transform .15s, box-shadow .15s;
+}
+.btn-primary:hover:not(:disabled){transform:translateY(-2px); box-shadow:0 12px 26px rgba(232,163,61,0.40);}
+.btn-primary:disabled{opacity:0.4; cursor:not-allowed; box-shadow:none;}
+.btn-ghost{
+  background:transparent; border:1px solid rgba(242,232,206,0.25); color:var(--parchment);
+  font-family:'Mitr',sans-serif; font-size:14px; padding:12px 24px; border-radius:14px; cursor:pointer;
+}
+.btn-ghost:hover{border-color:var(--teal-glow); color:var(--teal-glow);}
+
+/* ---------- Story transition ---------- */
+.story-wrap{text-align:center; padding:50px 10px;}
+.story-scene{width:100%; max-width:420px; margin:0 auto 26px;}
+.story-text{font-size:16px; color:var(--parchment-dim); line-height:1.8; max-width:480px; margin:0 auto 26px;}
+
+/* ---------- Level HUD ---------- */
+.hud{
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  margin-bottom:18px; flex-wrap:wrap;
+}
+.hud-progress{flex:1; min-width:160px;}
+.hud-label{font-size:11.5px; color:var(--parchment-dim); margin-bottom:5px; letter-spacing:0.03em;}
+.progress-track{height:8px; border-radius:5px; background:rgba(242,232,206,0.12); overflow:hidden;}
+.progress-fill{height:100%; background:linear-gradient(90deg,var(--teal-glow),var(--lantern)); border-radius:5px; transition:width .4s ease;}
+.star-tally{display:flex; gap:6px;}
+.star-chip{
+  width:26px;height:26px;border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-size:12px; border:1.5px solid rgba(242,232,206,0.2); position:relative;
+}
+.star-chip svg{width:14px;height:14px;}
+
+/* ---------- Puzzle statement card ---------- */
+.fb-frame{
+  background:var(--parchment); color:var(--ink); border-radius:16px;
+  padding:16px 18px; margin-bottom:22px; box-shadow:0 10px 26px rgba(0,0,0,0.28);
+}
+.fb-header{display:flex; align-items:center; gap:10px; margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid rgba(28,42,34,0.12);}
+.fb-avatar{width:36px;height:36px;border-radius:50%; background:linear-gradient(135deg,#c9c1a2,#a89f7c); flex-shrink:0;}
+.fb-meta{line-height:1.3;}
+.fb-name{font-family:'Mitr',sans-serif; font-weight:600; font-size:13.5px;}
+.fb-sub{font-size:11px; color:#6b6350;}
+.fb-badge{
+  margin-left:auto; font-size:10.5px; background:rgba(198,75,60,0.12); color:#a8402f;
+  padding:3px 9px; border-radius:999px; font-family:'Mitr',sans-serif; border:1px solid rgba(198,75,60,0.25);
+}
+.statement-plain{
+  background:var(--parchment); color:var(--ink); border-radius:16px;
+  padding:22px 22px; margin-bottom:22px; box-shadow:0 10px 26px rgba(0,0,0,0.28);
+  border-left:5px solid var(--lantern);
+}
+.statement-text{font-size:17px; line-height:1.7; font-weight:500;}
+.statement-label{font-size:11px; letter-spacing:0.06em; text-transform:uppercase; color:#8a7f5e; margin-bottom:8px; font-family:'Mitr',sans-serif;}
+
+.puzzle-prompt{font-size:13.5px; color:var(--parchment-dim); margin-bottom:14px;}
+
+.hat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px;}
+@media (max-width:560px){.hat-grid{grid-template-columns:repeat(2,1fr);}}
+.hat-card{
+  border-radius:16px; padding:16px 12px; cursor:pointer; text-align:left;
+  border:2px solid transparent; transition:transform .15s, box-shadow .15s;
+  position:relative; min-height:96px; display:flex; flex-direction:column; justify-content:space-between;
+}
+.hat-card:hover{transform:translateY(-3px);}
+.hat-card:disabled, .hat-grid.locked .hat-card{cursor:default; pointer-events:none; opacity:0.55;}
+.hat-name{font-family:'Mitr',sans-serif; font-weight:600; font-size:14px;}
+.hat-desc{font-size:11.5px; margin-top:4px; opacity:0.85; line-height:1.4;}
+.hat-dot{width:10px;height:10px;border-radius:50%; background:currentColor; margin-bottom:8px; box-shadow:0 0 8px currentColor;}
+.hat-white{background:var(--hat-white); color:var(--hat-white-ink); border:2px solid rgba(28,42,34,0.15);}
+.hat-red{background:var(--hat-red); color:var(--hat-red-ink);}
+.hat-black{background:var(--hat-black); color:var(--hat-black-ink);}
+.hat-yellow{background:var(--hat-yellow); color:var(--hat-yellow-ink);}
+.hat-green{background:var(--hat-green); color:var(--hat-green-ink);}
+.hat-blue{background:var(--hat-blue); color:var(--hat-blue-ink);}
+.hat-card.correct-flash{outline:3px solid var(--teal-glow); box-shadow:0 0 0 5px rgba(95,214,192,0.25);}
+.hat-card.wrong-flash{outline:3px solid var(--danger); box-shadow:0 0 0 5px rgba(216,103,79,0.25);}
+
+.feedback-box{
+  margin-top:18px; padding:16px 18px; border-radius:14px; font-size:14px; line-height:1.65;
+  display:none; align-items:flex-start; gap:10px;
+}
+.feedback-box.show{display:flex; animation:fadein .35s ease;}
+.feedback-box.ok{background:rgba(95,214,192,0.12); border:1px solid rgba(95,214,192,0.35);}
+.feedback-box.bad{background:rgba(216,103,79,0.12); border:1px solid rgba(216,103,79,0.35);}
+.fb-icon{font-size:18px; flex-shrink:0;}
+
+.next-row{display:flex; justify-content:flex-end; margin-top:18px;}
+
+/* ---------- Results ---------- */
+.result-hero{text-align:center; padding:10px 0 20px;}
+.result-percent{font-family:'Mitr',sans-serif; font-size:64px; font-weight:700; color:var(--lantern); line-height:1;}
+.result-percent span{font-size:26px; opacity:0.7;}
+.result-caption{color:var(--parchment-dim); margin-top:8px; font-size:14.5px;}
+
+.hat-results{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:26px 0;}
+@media (max-width:560px){.hat-results{grid-template-columns:repeat(2,1fr);}}
+.hat-result-card{border-radius:14px; padding:14px; text-align:center;}
+.hat-result-stars{font-size:15px; margin-top:6px;}
+
+.action-row{display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:10px;}
+
+/* ---------- Leaderboard / teacher table ---------- */
+.podium{display:flex; align-items:flex-end; justify-content:center; gap:14px; margin:28px 0;}
+.podium-slot{text-align:center;}
+.podium-avatar{width:52px;height:52px;border-radius:50%; margin:0 auto 8px; display:flex; align-items:center; justify-content:center; font-size:22px; background:var(--bg-panel-2); border:2px solid var(--lantern);}
+.podium-bar{border-radius:10px 10px 0 0; display:flex; align-items:flex-start; justify-content:center; padding-top:8px; font-family:'Mitr',sans-serif; font-weight:700; color:#1c2a22;}
+.podium-name{font-size:12.5px; margin-top:6px; color:var(--parchment-dim);}
+.podium-1 .podium-bar{height:100px; background:linear-gradient(180deg,var(--lantern-soft),var(--lantern));}
+.podium-2 .podium-bar{height:74px; background:linear-gradient(180deg,#cfd8d4,#9fb0aa); color:#1c2a22;}
+.podium-3 .podium-bar{height:56px; background:linear-gradient(180deg,#d79a6b,#b97845); color:#1c2a22;}
+
+table.data-table{width:100%; border-collapse:collapse; font-size:13.5px;}
+table.data-table th{
+  text-align:left; font-family:'Mitr',sans-serif; font-weight:500; font-size:11.5px;
+  color:var(--parchment-dim); padding:9px 10px; border-bottom:1px solid rgba(242,232,206,0.15); letter-spacing:0.03em;
+}
+table.data-table td{padding:10px 10px; border-bottom:1px solid rgba(242,232,206,0.06);}
+table.data-table tr:hover td{background:rgba(242,232,206,0.03);}
+.empty-state{text-align:center; padding:40px 10px; color:var(--parchment-dim); font-size:14px;}
+
+.mini-legend{display:flex; gap:8px; flex-wrap:wrap; margin-top:16px;}
+.legend-chip{display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--parchment-dim); background:rgba(242,232,206,0.05); padding:5px 10px; border-radius:999px;}
+.legend-dot{width:8px;height:8px;border-radius:50%;}
+</style>
+</head>
+<body>
+
+<div class="fireflies" id="fireflies"></div>
+
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div>
+        <div class="brand-title">ถ้ำหมวกหกใบ</div>
+        <div class="brand-sub">เกมฝึกคิดวิเคราะห์ & รู้เท่าทันข่าวลวง</div>
+      </div>
+    </div>
+    <button class="topbtn" id="teacherToggleBtn" onclick="goTeacher()">โหมดคุณครู</button>
+  </div>
+
+  <div id="screenRoot"></div>
+</div>
+
+<script>
+/* ============ DATA ============ */
+const HATS = [
+  {key:'white', name:'หมวกสีขาว', desc:'ข้อมูลและข้อเท็จจริง', cls:'hat-white'},
+  {key:'red', name:'หมวกสีแดง', desc:'อารมณ์และความรู้สึก', cls:'hat-red'},
+  {key:'black', name:'หมวกสีดำ', desc:'ความเสี่ยงและจุดบกพร่อง', cls:'hat-black'},
+  {key:'yellow', name:'หมวกสีเหลือง', desc:'แง่บวกและประโยชน์', cls:'hat-yellow'},
+  {key:'green', name:'หมวกสีเขียว', desc:'ความคิดสร้างสรรค์', cls:'hat-green'},
+  {key:'blue', name:'หมวกสีน้ำเงิน', desc:'การควบคุมและสรุปภาพรวม', cls:'hat-blue'},
+];
+const HAT_MAP = Object.fromEntries(HATS.map(h=>[h.key,h]));
+
+const LEVEL1 = {
+  id:'cave', title:'ด่านที่ 1 · ถ้ำปริศนา',
+  intro:'ตัวละครของนักเรียนเดินเข้าไปในถ้ำมืด ๆ ที่ล้อมรอบด้วยป่าทึบ ไม่มีทางออก... มีเพียงข้อความปริศนาที่ต้องไขทีละข้อ',
+  puzzles:[
+    {statement:'กินน้ำมะนาวผสมเกลือทุกเช้า ล้างพิษตับได้ในเจ็ดวัน', answer:'white', explain:'ข้อความนี้พูดในรูปแบบ “ข้อเท็จจริง” (หมวกขาว) แต่ยังไม่มีงานวิจัยหรือสถิติมายืนยัน แค่ฟังดูเป็นข้อมูลไม่ได้แปลว่าเป็นความจริง ต้องตรวจสอบแหล่งที่มาเสมอ'},
+    {statement:'ฉันรู้สึกไม่มั่นใจเลยทุกครั้งที่ต้องพูดหน้าชั้นเรียน', answer:'red', explain:'นี่คือการบอกความรู้สึกล้วน ๆ โดยไม่ต้องมีเหตุผลรองรับ — ตรงกับหมวกสีแดงที่ใช้แสดงอารมณ์และสัญชาตญาณ'},
+    {statement:'การอดอาหารมื้อเช้าเป็นประจำอาจทำให้ร่างกายขาดพลังงานและสมาธิลดลงระหว่างวัน', answer:'black', explain:'ข้อความนี้ชี้ให้เห็นความเสี่ยงและผลเสียที่อาจเกิดขึ้น ตรงกับหมวกสีดำที่มองหาอุปสรรคและข้อควรระวัง'},
+    {statement:'การนอนหลับให้ครบ 8 ชั่วโมงช่วยให้สมองจดจำบทเรียนได้ดีขึ้นและอารมณ์แจ่มใส', answer:'yellow', explain:'ข้อความนี้พูดถึงประโยชน์และความคุ้มค่า ตรงกับหมวกสีเหลืองที่มองหาแง่บวกและโอกาส'},
+    {statement:'ถ้าไม่ชอบกินผัก ลองปั่นผักรวมกับผลไม้เป็นสมูทตี้สีสันสวยงามดูไหม?', answer:'green', explain:'นี่คือการเสนอทางเลือกใหม่ที่แตกต่างออกไป ตรงกับหมวกสีเขียวซึ่งเป็นความคิดสร้างสรรค์'},
+    {statement:'สรุปคือ ก่อนเชื่อเคล็ดลับสุขภาพใด ๆ เราควรตรวจสอบแหล่งที่มาและหลักฐานทางวิทยาศาสตร์ก่อนเสมอ', answer:'blue', explain:'ข้อความนี้เป็นการสรุปภาพรวมและวางแนวทางการคิด ตรงกับหมวกสีน้ำเงินที่ควบคุมกระบวนการคิดทั้งหมด'},
+  ]
+};
+
+const LEVEL2 = {
+  id:'forest', title:'ด่านที่ 2 · ป่าไร้ทางออก',
+  intro:'เดินออกจากถ้ำได้สำเร็จ แต่กลับพบว่าตัวเองอยู่กลางป่าทึบที่ไม่มีทางออกอีกครั้ง คราวนี้ปริศนามาในรูปแบบโพสต์ที่ยังไม่ได้ตรวจสอบข้อเท็จจริง...',
+  puzzles:[
+    {fb:true, name:'เพจข่าวด่วนไม่ทราบที่มา', sub:'โพสต์เมื่อ 12 นาทีที่แล้ว · ยังไม่ยืนยัน', statement:'ด่วน! โรงเรียนประกาศห้ามนำโทรศัพท์มือถือมาโรงเรียนเด็ดขาด เริ่มพรุ่งนี้!', answer:'white', explain:'โพสต์นี้ถูกเขียนราวกับเป็นข้อเท็จจริง (หมวกขาว) แต่มาจากเพจที่ไม่ทราบที่มา ก่อนเชื่อควรตรวจสอบข้อมูลจากแหล่งทางการก่อนเสมอ'},
+    {fb:true, name:'นักเรียน ม.2', sub:'คอมเมนต์ใต้โพสต์', statement:'😢 เสียใจมากเลย ถ้าห้ามใช้มือถือจริงคงคุยกับเพื่อนต่างห้องไม่ได้แล้ว', answer:'red', explain:'นี่คือการแสดงความรู้สึกเสียใจล้วน ๆ ไม่ได้ให้เหตุผลหรือข้อมูล ตรงกับหมวกสีแดง'},
+    {fb:true, name:'เพจสุขภาพวัยเรียน', sub:'บทความแนะนำ', statement:'การใช้มือถือมากเกินไปในโรงเรียนอาจทำให้เสียสมาธิเรียนและนอนดึกจนพักผ่อนไม่พอ', answer:'black', explain:'ข้อความนี้ชี้ให้เห็นความเสี่ยงที่อาจเกิดขึ้นจริง ตรงกับหมวกสีดำ'},
+    {fb:true, name:'ครูแนะแนว', sub:'ความเห็นในกลุ่มผู้ปกครอง', statement:'การจำกัดเวลาใช้มือถือในโรงเรียนอาจช่วยให้นักเรียนตั้งใจเรียนและพูดคุยกับเพื่อนมากขึ้น', answer:'yellow', explain:'ข้อความนี้มองหาประโยชน์และความเป็นไปได้ที่ดี ตรงกับหมวกสีเหลือง'},
+    {fb:true, name:'สภานักเรียน', sub:'โพสต์เสนอไอเดีย', statement:'ทำไมไม่ลองเสนอให้โรงเรียนมี “โซนมือถือ” ช่วงพักแทนการห้ามทั้งหมดล่ะ?', answer:'green', explain:'นี่คือการเสนอทางออกใหม่ที่ต่างจากการห้ามแบบเดิม ตรงกับหมวกสีเขียว'},
+    {fb:true, name:'แอดมินเพจโรงเรียน', sub:'สรุปท้ายกระทู้', statement:'สรุปแล้ว ก่อนแชร์ข่าวนี้ต่อ เราควรตรวจสอบกับทางโรงเรียนอย่างเป็นทางการก่อนเสมอ', answer:'blue', explain:'ข้อความนี้สรุปภาพรวมและวางแนวทางว่าควรทำอย่างไรต่อ ตรงกับหมวกสีน้ำเงิน'},
+  ]
+};
+
+const CHARACTERS = {
+  girl:{label:'ตัวละครหญิง', emoji:'🧕'},
+  boy:{label:'ตัวละครชาย', emoji:'🧑'},
+  pet:{label:'สัตว์เลี้ยง', emoji:'🐾'},
+};
+
+/* ============ STATE ============ */
+let state = {
+  screen:'select',
+  character:null,
+  name:'', klass:'', number:'',
+  li:0, // level1 index
+  l2i:0, // level2 index
+  stars:{white:0,red:0,black:0,yellow:0,green:0,blue:0},
+  wrong:{white:0,red:0,black:0,yellow:0,green:0,blue:0},
+  answeredThis:false,
+  lastPuzzleTotal:12,
+};
+
+const root = document.getElementById('screenRoot');
+
+/* ============ FIREFLIES ============ */
+function spawnFireflies(){
+  const box = document.getElementById('fireflies');
+  box.innerHTML='';
+  for(let i=0;i<16;i++){
+    const f = document.createElement('div');
+    f.className='firefly';
+    f.style.left = Math.random()*100+'vw';
+    f.style.top = Math.random()*100+'vh';
+    f.style.animationDuration = (6+Math.random()*6)+'s';
+    f.style.animationDelay = (Math.random()*4)+'s';
+    f.style.opacity = 0.35+Math.random()*0.5;
+    box.appendChild(f);
+  }
+}
+spawnFireflies();
+
+/* ============ CHARACTER SVGs ============ */
+function charSvg(kind){
+  if(kind==='girl'){
+    return `<svg viewBox="0 0 64 64"><circle cx="32" cy="24" r="14" fill="#E4C08C"/><path d="M18 22 Q32 4 46 22 Q46 34 32 34 Q18 34 18 22Z" fill="#3E2A20"/><rect x="20" y="36" width="24" height="24" rx="10" fill="#C64B3C"/><circle cx="26" cy="24" r="1.6" fill="#2a1e16"/><circle cx="38" cy="24" r="1.6" fill="#2a1e16"/></svg>`;
+  }
+  if(kind==='boy'){
+    return `<svg viewBox="0 0 64 64"><circle cx="32" cy="24" r="14" fill="#E4C08C"/><path d="M18 20 Q32 8 46 20 L46 16 Q32 10 18 16Z" fill="#2a2018"/><rect x="20" y="36" width="24" height="24" rx="10" fill="#3E6C9E"/><circle cx="26" cy="24" r="1.6" fill="#2a1e16"/><circle cx="38" cy="24" r="1.6" fill="#2a1e16"/></svg>`;
+  }
+  return `<svg viewBox="0 0 64 64"><ellipse cx="32" cy="30" rx="16" ry="13" fill="#E3B23C"/><path d="M18 22 L14 10 L24 18Z" fill="#E3B23C"/><path d="M46 22 L50 10 L40 18Z" fill="#E3B23C"/><circle cx="26" cy="29" r="1.8" fill="#2a1e16"/><circle cx="38" cy="29" r="1.8" fill="#2a1e16"/><path d="M28 35 Q32 38 36 35" stroke="#2a1e16" stroke-width="1.4" fill="none"/></svg>`;
+}
+
+/* ============ HELPERS ============ */
+function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function totalStars(){return Object.values(state.stars).reduce((a,b)=>a+Math.max(b,0),0);}
+function totalAttempts(){return LEVEL1.puzzles.length + LEVEL2.puzzles.length;}
+function percentScore(){
+  const correct = totalStars();
+  return Math.round((correct/state.lastPuzzleTotal)*100);
+}
+function hatChipsHtml(){
+  return HATS.map(h=>{
+    const s = state.stars[h.key];
+    return `<div class="star-chip ${h.cls}" title="${h.name}: ${s}">${s>0? '★':'☆'}</div>`;
+  }).join('');
+}
+
+/* ============ SCREEN: SELECT ============ */
+function renderSelect(){
+  root.innerHTML = `
+  <div class="screen">
+    <div class="panel">
+      <div class="eyebrow">เริ่มการผจญภัย</div>
+      <h1 class="hero-title">ไขปริศนาใน<span class="accent">ถ้ำหมวกหกใบ</span></h1>
+      <p class="hero-desc">ฝึกทักษะคิดวิเคราะห์และรู้เท่าทันข้อมูลบนโลกออนไลน์ ผ่านทฤษฎีหมวกหกใบ (Six Thinking Hats) เลือกตัวละคร กรอกข้อมูล แล้วเริ่มไขปริศนาได้เลย</p>
+
+      <div class="eyebrow">เลือกตัวละคร</div>
+      <div class="char-grid" id="charGrid"></div>
+
+      <div class="eyebrow" style="margin-top:6px;">ข้อมูลผู้เล่น</div>
+      <div class="field-row">
+        <div class="field"><label>ชื่อ-นามสกุล</label><input id="inName" placeholder="เช่น ด.ญ. สมหญิง ใจดี" value="${escapeHtml(state.name)}"></div>
+        <div class="field"><label>ชั้น</label><input id="inClass" placeholder="เช่น ม.2/3" value="${escapeHtml(state.klass)}"></div>
+        <div class="field"><label>เลขที่</label><input id="inNumber" placeholder="เช่น 12" value="${escapeHtml(state.number)}"></div>
+      </div>
+
+      <button class="btn-primary" id="startBtn" disabled onclick="beginGame()">เริ่มเกม ไขปริศนา →</button>
+    </div>
+  </div>`;
+
+  const grid = document.getElementById('charGrid');
+  grid.innerHTML = Object.entries(CHARACTERS).map(([key,c])=>`
+    <div class="char-card ${state.character===key?'selected':''}" data-key="${key}" onclick="pickChar('${key}')">
+      ${charSvg(key)}
+      <div class="cname">${c.label}</div>
+    </div>`).join('');
+
+  ['inName','inClass','inNumber'].forEach(id=>{
+    document.getElementById(id).addEventListener('input', e=>{
+      if(id==='inName') state.name=e.target.value;
+      if(id==='inClass') state.klass=e.target.value;
+      if(id==='inNumber') state.number=e.target.value;
+      validateStart();
+    });
+  });
+  validateStart();
+}
+function pickChar(key){ state.character=key; renderSelect(); }
+function validateStart(){
+  const btn = document.getElementById('startBtn');
+  if(!btn) return;
+  const ok = state.character && state.name.trim() && state.klass.trim() && state.number.trim();
+  btn.disabled = !ok;
+}
+function beginGame(){
+  state.li=0; state.l2i=0;
+  state.stars={white:0,red:0,black:0,yellow:0,green:0,blue:0};
+  state.wrong={white:0,red:0,black:0,yellow:0,green:0,blue:0};
+  renderStory(LEVEL1, ()=>renderPuzzleScreen('level1'));
+}
+
+/* ============ SCREEN: STORY TRANSITION ============ */
+function renderStory(level, nextFn){
+  const emoji = CHARACTERS[state.character].emoji;
+  const isForest = level.id==='forest';
+  root.innerHTML = `
+  <div class="screen">
+    <div class="panel story-wrap">
+      <div class="eyebrow" style="justify-content:center;">${level.title}</div>
+      <div style="font-size:56px; margin-bottom:6px;">${emoji} ${isForest? '🌲🌲🌲':'🕳️'}</div>
+      <h2 style="font-size:24px; margin-bottom:14px;">${isForest? 'ก้าวออกจากถ้ำ... สู่ป่าไร้ทางออก':'เข้าสู่ถ้ำมืด'}</h2>
+      <p class="story-text">${level.intro}</p>
+      <button class="btn-primary" onclick="(${nextFn.toString()})()">เริ่มไขปริศนา</button>
+    </div>
+  </div>`;
+}
+
+/* ============ SCREEN: PUZZLE ============ */
+function currentLevelData(which){ return which==='level1'? LEVEL1 : LEVEL2; }
+function currentIndex(which){ return which==='level1'? state.li : state.l2i; }
+
+function renderPuzzleScreen(which){
+  const level = currentLevelData(which);
+  const idx = currentIndex(which);
+  const puzzle = level.puzzles[idx];
+  const globalIdx = (which==='level1'? idx : LEVEL1.puzzles.length+idx);
+  const progressPct = Math.round((globalIdx/(LEVEL1.puzzles.length+LEVEL2.puzzles.length))*100);
+  state.answeredThis = false;
+
+  const statementHtml = puzzle.fb ? `
+    <div class="fb-frame">
+      <div class="fb-header">
+        <div class="fb-avatar"></div>
+        <div class="fb-meta">
+          <div class="fb-name">${escapeHtml(puzzle.name)}</div>
+          <div class="fb-sub">${escapeHtml(puzzle.sub)}</div>
+        </div>
+        <div class="fb-badge">ยังไม่ตรวจสอบ</div>
+      </div>
+      <div class="statement-text">${escapeHtml(puzzle.statement)}</div>
+    </div>` : `
+    <div class="statement-plain">
+      <div class="statement-label">ข้อความปริศนา</div>
+      <div class="statement-text">${escapeHtml(puzzle.statement)}</div>
+    </div>`;
+
+  root.innerHTML = `
+  <div class="screen">
+    <div class="hud">
+      <div class="hud-progress">
+        <div class="hud-label">${level.title} · ข้อ ${idx+1}/${level.puzzles.length}</div>
+        <div class="progress-track"><div class="progress-fill" style="width:${progressPct}%"></div></div>
+      </div>
+      <div class="star-tally">${hatChipsHtml()}</div>
+    </div>
+
+    <div class="panel">
+      ${statementHtml}
+      <div class="puzzle-prompt">🎩 ข้อความนี้ควรจัดอยู่ในหมวกความคิดสีใด ตามทฤษฎีหมวกหกใบ? เลือกหมวกที่ตรงที่สุด</div>
+      <div class="hat-grid" id="hatGrid">
+        ${HATS.map(h=>`
+          <div class="hat-card ${h.cls}" data-key="${h.key}" onclick="answerPuzzle('${which}','${h.key}')">
+            <div><div class="hat-dot"></div><div class="hat-name">${h.name}</div></div>
+            <div class="hat-desc">${h.desc}</div>
+          </div>`).join('')}
+      </div>
+      <div class="feedback-box" id="feedbackBox"></div>
+      <div class="next-row" id="nextRow"></div>
+    </div>
+  </div>`;
+}
+
+function answerPuzzle(which, chosenKey){
+  if(state.answeredThis) return;
+  state.answeredThis = true;
+  const level = currentLevelData(which);
+  const idx = currentIndex(which);
+  const puzzle = level.puzzles[idx];
+  const correct = chosenKey === puzzle.answer;
+
+  const grid = document.getElementById('hatGrid');
+  grid.classList.add('locked');
+  const chosenCard = grid.querySelector(`[data-key="${chosenKey}"]`);
+  const correctCard = grid.querySelector(`[data-key="${puzzle.answer}"]`);
+  if(correct){
+    chosenCard.classList.add('correct-flash');
+    state.stars[chosenKey] = (state.stars[chosenKey]||0) + 1;
+  } else {
+    chosenCard.classList.add('wrong-flash');
+    correctCard.classList.add('correct-flash');
+    state.stars[chosenKey] = Math.max(0, (state.stars[chosenKey]||0) - 1);
+    state.wrong[chosenKey] = (state.wrong[chosenKey]||0) + 1;
+  }
+
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback-box show ' + (correct? 'ok':'bad');
+  fb.innerHTML = `<div class="fb-icon">${correct? '✨':'🔦'}</div>
+    <div><strong>${correct? 'ถูกต้อง! ได้ดาวหมวก'+HAT_MAP[chosenKey].name : 'ยังไม่ถูกทีเดียว — เสียดาวหมวก'+HAT_MAP[chosenKey].name}</strong><br>${escapeHtml(puzzle.explain)}</div>`;
+
+  document.querySelectorAll('.star-tally .star-chip').forEach((el,i)=>{
+    el.innerHTML = state.stars[HATS[i].key] > (i<0?0:0) ? el.innerHTML : el.innerHTML;
+  });
+  document.querySelector('.hud .star-tally').outerHTML = `<div class="star-tally">${hatChipsHtml()}</div>`;
+
+  const isLastInLevel = idx === level.puzzles.length-1;
+  const nextRow = document.getElementById('nextRow');
+  nextRow.innerHTML = `<button class="btn-primary" onclick="advance('${which}')">${isLastInLevel? (which==='level1'? 'ออกจากถ้ำ →':'ออกจากป่า → ดูผลลัพธ์'):'ข้อถัดไป →'}</button>`;
+}
+
+function advance(which){
+  const level = currentLevelData(which);
+  const idx = currentIndex(which);
+  const isLast = idx === level.puzzles.length-1;
+  if(!isLast){
+    if(which==='level1') state.li++; else state.l2i++;
+    renderPuzzleScreen(which);
+    return;
+  }
+  if(which==='level1'){
+    renderStory(LEVEL2, ()=>renderPuzzleScreen('level2'));
+  } else {
+    renderResults();
+  }
+}
+
+/* ============ SCREEN: RESULTS ============ */
+async function renderResults(){
+  const pct = percentScore();
+  const emoji = CHARACTERS[state.character].emoji;
+
+  root.innerHTML = `
+  <div class="screen">
+    <div class="panel">
+      <div class="eyebrow" style="justify-content:center;">ออกจากป่าได้สำเร็จ!</div>
+      <div class="result-hero">
+        <div style="font-size:44px;">${emoji}</div>
+        <div class="result-percent">${pct}<span>%</span></div>
+        <div class="result-caption">ระดับความสามารถด้านการคิดวิเคราะห์ของ ${escapeHtml(state.name)||'นักเรียน'}</div>
+      </div>
+
+      <div class="hat-results">
+        ${HATS.map(h=>`
+          <div class="hat-result-card ${h.cls}">
+            <div class="hat-name">${h.name}</div>
+            <div class="hat-result-stars">${'★'.repeat(state.stars[h.key])}${'☆'.repeat(Math.max(0,2-state.stars[h.key]))}</div>
+          </div>`).join('')}
+      </div>
+
+      <p style="text-align:center; color:var(--parchment-dim); font-size:13.5px; margin-bottom:20px;">
+        รวม ${totalStars()} ดาว จาก ${state.lastPuzzleTotal} ข้อ — ผลลัพธ์ถูกบันทึกลงกระดานผู้เล่นแล้ว
+      </p>
+
+      <div class="action-row">
+        <button class="btn-primary" onclick="goLeaderboard()">ดูกระดานผู้เล่น 🏆</button>
+        <button class="btn-ghost" onclick="renderSelect()">เล่นอีกครั้ง</button>
+      </div>
+    </div>
+  </div>`;
+
+  // save run to shared storage
+  try{
+    const run = {
+      name: state.name, klass: state.klass, number: state.number,
+      character: state.character, stars: state.stars,
+      total: totalStars(), max: state.lastPuzzleTotal, percent: pct,
+      date: new Date().toISOString(),
+    };
+    const key = 'runs:' + Date.now() + '-' + Math.random().toString(36).slice(2,8);
+    await window.storage.set(key, JSON.stringify(run), true);
+  }catch(e){ console.error('save failed', e); }
+}
+
+/* ============ SCREEN: LEADERBOARD ============ */
+async function goLeaderboard(){
+  root.innerHTML = `<div class="screen"><div class="panel"><div class="empty-state">กำลังโหลดกระดานผู้เล่น...</div></div></div>`;
+  let runs = [];
+  try{
+    const list = await window.storage.list('runs:', true);
+    const keys = (list && list.keys) || [];
+    const results = await Promise.all(keys.map(async k=>{
+      try{ const r = await window.storage.get(k, true); return r? JSON.parse(r.value): null; }catch(e){ return null; }
+    }));
+    runs = results.filter(Boolean);
+  }catch(e){ console.error(e); }
+
+  runs.sort((a,b)=> b.total - a.total || new Date(a.date)-new Date(b.date));
+  const top3 = runs.slice(0,3);
+  const rest = runs.slice(3,15);
+
+  const podiumOrder = [top3[1], top3[0], top3[2]]; // 2nd,1st,3rd visual order
+  const podiumHtml = top3.length ? `
+    <div class="podium">
+      ${podiumOrder.map((r,i)=>{
+        if(!r) return '';
+        const place = r===top3[0]? 1 : (r===top3[1]? 2:3);
+        return `<div class="podium-slot podium-${place}">
+          <div class="podium-avatar">${CHARACTERS[r.character]? CHARACTERS[r.character].emoji : '🙂'}</div>
+          <div class="podium-bar">${place}</div>
+          <div class="podium-name">${escapeHtml(r.name||'-')}<br><span style="opacity:.6">${r.total}★</span></div>
+        </div>`;
+      }).join('')}
+    </div>` : `<div class="empty-state">ยังไม่มีผู้เล่นบันทึกผลลัพธ์ เป็นคนแรกสิ!</div>`;
+
+  const rowsHtml = rest.map((r,i)=>`
+    <tr>
+      <td>${i+4}</td>
+      <td>${CHARACTERS[r.character]? CHARACTERS[r.character].emoji:'🙂'} ${escapeHtml(r.name||'-')}</td>
+      <td>${escapeHtml(r.klass||'-')}</td>
+      <td>${r.total}★</td>
+      <td>${r.percent}%</td>
+    </tr>`).join('');
+
+  root.innerHTML = `
+  <div class="screen">
+    <div class="panel">
+      <div class="eyebrow">กระดานผู้เล่น</div>
+      <h2 style="font-size:22px; margin-bottom:6px;">ใครไขปริศนาได้เก่งที่สุด?</h2>
+      <p style="color:var(--parchment-dim); font-size:13.5px; margin-bottom:6px;">ข้อมูลนี้แชร์ให้ผู้เล่นทุกคนเห็นร่วมกัน</p>
+      ${podiumHtml}
+      ${rest.length? `<table class="data-table" style="margin-top:10px;">
+        <thead><tr><th>อันดับ</th><th>ชื่อ</th><th>ชั้น</th><th>ดาว</th><th>%</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>` : ''}
+      <div class="action-row" style="margin-top:22px;">
+        <button class="btn-primary" onclick="renderSelect()">เล่นอีกครั้ง</button>
+        <button class="btn-ghost" onclick="goTeacher()">โหมดคุณครู</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ============ SCREEN: TEACHER DASHBOARD ============ */
+async function goTeacher(){
+  root.innerHTML = `<div class="screen"><div class="panel"><div class="empty-state">กำลังโหลดข้อมูลนักเรียน...</div></div></div>`;
+  let runs = [];
+  try{
+    const list = await window.storage.list('runs:', true);
+    const keys = (list && list.keys) || [];
+    const results = await Promise.all(keys.map(async k=>{
+      try{ const r = await window.storage.get(k, true); return r? JSON.parse(r.value): null; }catch(e){ return null; }
+    }));
+    runs = results.filter(Boolean);
+  }catch(e){ console.error(e); }
+
+  runs.sort((a,b)=> new Date(b.date)-new Date(a.date));
+
+  // class average per hat
+  const hatAvg = {};
+  HATS.forEach(h=>{
+    const vals = runs.map(r=> (r.stars && r.stars[h.key]) || 0);
+    hatAvg[h.key] = vals.length? (vals.reduce((a,b)=>a+b,0)/vals.length) : 0;
+  });
+  const avgPercent = runs.length? Math.round(runs.reduce((a,r)=>a+(r.percent||0),0)/runs.length) : 0;
+
+  const rowsHtml = runs.map(r=>`
+    <tr>
+      <td>${CHARACTERS[r.character]? CHARACTERS[r.character].emoji:'🙂'} ${escapeHtml(r.name||'-')}</td>
+      <td>${escapeHtml(r.klass||'-')}</td>
+      <td>${escapeHtml(r.number||'-')}</td>
+      <td>${r.total}/${r.max}</td>
+      <td>${r.percent}%</td>
+      <td style="font-size:11.5px; color:var(--parchment-dim);">${r.date? new Date(r.date).toLocaleString('th-TH'):'-'}</td>
+    </tr>`).join('');
+
+  root.innerHTML = `
+  <div class="screen">
+    <div class="panel">
+      <div class="eyebrow">โหมดคุณครู</div>
+      <h2 style="font-size:22px; margin-bottom:6px;">ภาพรวมความสามารถของนักเรียน</h2>
+      <p style="color:var(--parchment-dim); font-size:13.5px; margin-bottom:18px;">ข้อมูลจากการเล่นทั้งหมด ${runs.length} ครั้ง · คะแนนเฉลี่ยของห้อง ${avgPercent}%</p>
+
+      <div class="hat-results">
+        ${HATS.map(h=>`
+          <div class="hat-result-card ${h.cls}">
+            <div class="hat-name">${h.name}</div>
+            <div class="hat-result-stars">${hatAvg[h.key].toFixed(1)} / 2 เฉลี่ย</div>
+          </div>`).join('')}
+      </div>
+
+      ${runs.length? `
+      <table class="data-table">
+        <thead><tr><th>นักเรียน</th><th>ชั้น</th><th>เลขที่</th><th>ดาว</th><th>%</th><th>เวลา</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>` : `<div class="empty-state">ยังไม่มีนักเรียนคนใดเล่นเกมนี้</div>`}
+
+      <div class="action-row" style="margin-top:22px;">
+        <button class="btn-ghost" onclick="renderSelect()">← กลับหน้าเริ่มเกม</button>
+        <button class="btn-ghost" onclick="goLeaderboard()">ดูกระดานผู้เล่น</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ============ INIT ============ */
+renderSelect();
+</script>
+</body>
+</html>
